@@ -12,6 +12,7 @@
   "dependencies": {
     "@mini-mes/contracts": "*",
     "@mini-mes/ui": "*",
+    "@tanstack/react-query": "^5.108.10",
     "axios": "^1.21.0",
     "lucide-react": "^1.48.0",
     "react": "^18.3.1",
@@ -19,6 +20,7 @@
     "zustand": "^5.0.15"
   },
   "devDependencies": {
+    "@tanstack/react-query-devtools": "^5.108.10",
     "@vitejs/plugin-react": "^6.1.1",
     "vite": "^8.3.0"
   }
