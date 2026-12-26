@@ -1,9 +1,0 @@
-.demo {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  color: var(--color-text);
-  margin: 24px auto;
-  max-width: 720px;
-  padding: 24px;
-}
