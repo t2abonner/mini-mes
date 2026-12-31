@@ -1,8 +1,6 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useNavigate, useLocation } from 'react-router-dom';
 import { useState } from 'react';
-import type { Location as RouterLocation } from 'react-router-dom';
 import {
   Button,
   Card,
@@ -13,37 +11,35 @@ import {
   FieldError,
 } from '../../shared/ui';
 import { authApiService } from '../../shared/api/auth-api-service';
+import { isNormalizedApiError } from '../../shared/api/normalized-error';
 import { loginFormSchema } from '@mini-mes/validation';
 import type { LoginFormValues } from '@mini-mes/validation';
-import { isNormalizedApiError } from '../../shared/api/normalized-error';
-
-/** Форма state, которую передаёт ProtectedRoute при редиректе на /login. */
-interface LoginLocationState {
-  from?: RouterLocation;
-}
 
 /**
  * Страница входа (MM-308).
  *
  * Используем React Hook Form для управления состоянием формы и Zod для валидации.
- * При успешном входе сохраняем сессию в Zustand-стор и делаем редирект
- * на сохранённый путь (или на /dashboard по умолчанию).
+ * При успешном входе сессия сохраняется в Zustand-стор через authApiService.login,
+ * а редирект выполняет PublicRoute — единственный владелец правила «куда вернуть
+ * после логина» (см. app/router/public-route.tsx).
  */
 export const LoginPage = () => {
-  const navigate = useNavigate();
-  const location = useLocation();
   const [serverError, setServerError] = useState<string | null>(null);
 
   /**
    * Инициализация формы с резолвером Zod.
    *
-   * - resolver: связывает React Hook Form с Zod-схемой
-   * - defaultValues: начальные значения полей (пустые строки)
-   * - mode: 'onBlur' — валидация при потере фокуса (не на каждом символе)
+   * - resolver: связывает React Hook Form с Zod-схемой.
+   * - defaultValues: начальные значения полей (пустые строки).
+   * - mode: 'onBlur' — первая проверка срабатывает при потере фокуса,
+   *   чтобы не спамить ошибками во время набора; после первого провала
+   *   RHF автоматически переключается на reValidateMode: 'onChange'
+   *   (дефолт), и показанная ошибка гаснет сразу по мере ввода.
    */
   const {
     register,
     handleSubmit,
+    resetField,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginFormSchema),
@@ -62,14 +58,12 @@ export const LoginPage = () => {
     setServerError(null);
     try {
       await authApiService.login(data);
-
-      // Сессия уже сохранена в сторе через authApiService.login
-      // Теперь делаем редирект на сохранённый путь или на дашборд
-      const from = (location.state as LoginLocationState | null)?.from;
-      const redirectTo = from ? { pathname: from.pathname, search: from.search } : '/dashboard';
-
-      navigate(redirectTo, { replace: true });
+      // Сессия в сторе → PublicRoute сам сделает редирект (from или /dashboard).
+      // Редирект НЕ делаем здесь, чтобы у правила был один владелец.
     } catch (error) {
+      // Боевые формы логина не хранят неверный секрет в поле.
+      resetField('password');
+
       // 1) Прилетело нечто вне контракта интерцептора — страховка.
       if (!isNormalizedApiError(error)) {
         setServerError('Не удалось войти. Попробуйте ещё раз.');
@@ -102,6 +96,7 @@ export const LoginPage = () => {
               <Input
                 id="username"
                 type="text"
+                autoComplete="username"
                 placeholder="Введите логин"
                 invalid={!!errors.username}
                 aria-invalid={!!errors.username}
@@ -119,6 +114,7 @@ export const LoginPage = () => {
               <Input
                 id="password"
                 type="password"
+                autoComplete="current-password"
                 placeholder="Введите пароль"
                 invalid={!!errors.password}
                 aria-invalid={!!errors.password}
@@ -128,9 +124,10 @@ export const LoginPage = () => {
               <FieldError id="password-error">{errors.password?.message}</FieldError>
             </div>
 
-            {/* Ошибка от сервера */}
+            {/* Ошибка от сервера: role="alert" объявляет её скринридеру немедленно */}
             {serverError && (
               <div
+                role="alert"
                 style={{
                   padding: 12,
                   backgroundColor: 'var(--color-destructive)',

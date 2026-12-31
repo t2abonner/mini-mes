@@ -166,3 +166,12 @@ test('loginFormSchema отклоняет пустые поля с русским
     assert.ok(messages.includes('Пароль обязателен'));
   }
 });
+
+test('loginFormSchema отклоняет логин из одних пробелов', () => {
+  const result = loginFormSchema.safeParse({ username: '   ', password: 'x' });
+  assert.equal(result.success, false);
+  if (!result.success) {
+    const messages = result.error.issues.map((issue) => issue.message);
+    assert.ok(messages.includes('Логин обязателен'));
+  }
+});
