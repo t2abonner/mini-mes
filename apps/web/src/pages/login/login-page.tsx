@@ -15,6 +15,7 @@ import {
 import { authApiService } from '../../shared/api/auth-api-service';
 import { loginFormSchema } from '@mini-mes/validation';
 import type { LoginFormValues } from '@mini-mes/validation';
+import { isNormalizedApiError } from '../../shared/api/normalized-error';
 
 /** Форма state, которую передаёт ProtectedRoute при редиректе на /login. */
 interface LoginLocationState {
@@ -69,10 +70,19 @@ export const LoginPage = () => {
 
       navigate(redirectTo, { replace: true });
     } catch (error) {
-      // Ошибка от сервера (неверный логин/пароль или проблема с сетью)
-      const message =
-        error instanceof Error ? error.message : 'Не удалось войти. Проверьте логин и пароль.';
-      setServerError(message);
+      // 1) Прилетело нечто вне контракта интерцептора — страховка.
+      if (!isNormalizedApiError(error)) {
+        setServerError('Не удалось войти. Попробуйте ещё раз.');
+        return;
+      }
+      // 2) status === undefined → ответа не было вовсе: сервер лежит/недоступен.
+      if (error.status === undefined) {
+        setServerError('Сервер недоступен. Проверьте, что запущен мок-сервер (npm run dev:api).');
+        return;
+      }
+      // 3) Контрактная ошибка сервера: показываем его же русский текст
+      //    («Неверный логин или пароль.» и т.п.).
+      setServerError(error.message);
     }
   };
 
