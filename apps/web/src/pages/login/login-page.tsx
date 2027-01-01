@@ -11,7 +11,7 @@ import {
   FieldError,
 } from '../../shared/ui';
 import { authApiService } from '../../shared/api/auth-api-service';
-import { isNormalizedApiError } from '../../shared/api/normalized-error';
+import { isNormalizedApiError, isInfrastructureError } from '../../shared/api/normalized-error';
 import { loginFormSchema } from '@mini-mes/validation';
 import type { LoginFormValues } from '@mini-mes/validation';
 
@@ -69,8 +69,10 @@ export const LoginPage = () => {
         setServerError('Не удалось войти. Попробуйте ещё раз.');
         return;
       }
-      // 2) status === undefined → ответа не было вовсе: сервер лежит/недоступен.
-      if (error.status === undefined) {
+      // 2) Инфраструктурный сбой: сервер не ответил сам (status === undefined)
+      //    или ответил чужим телом без конверта API (errorCode === 'UNKNOWN_ERROR'):
+      //    в dev так выглядит незапущенный мок-сервер за Vite-прокси.
+      if (isInfrastructureError(error)) {
         setServerError('Сервер недоступен. Проверьте, что запущен мок-сервер (npm run dev:api).');
         return;
       }

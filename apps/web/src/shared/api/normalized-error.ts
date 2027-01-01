@@ -15,3 +15,12 @@ export const isNormalizedApiError = (error: unknown): error is NormalizedApiErro
   'errorCode' in error &&
   'message' in error &&
   typeof (error as NormalizedApiError).message === 'string';
+
+/**
+ * Признак инфраструктурного сбоя: ответа не было вовсе (status === undefined)
+ * ИЛИ ответ пришёл без конверта API (§8.5) — интерцептор помечает такие
+ * errorCode 'UNKNOWN_ERROR'. В dev так отвечает Vite-прокси (500 с пустым
+ * телом), когда мок-сервер не запущен; в проде — nginx (502/503 с HTML).
+ */
+export const isInfrastructureError = (error: NormalizedApiError): boolean =>
+  error.status === undefined || error.errorCode === 'UNKNOWN_ERROR';
