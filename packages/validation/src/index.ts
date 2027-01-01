@@ -23,3 +23,6 @@ export type { Machine } from './machine.ts';
 
 export { apiErrorSchema, paginatedListSchema } from './api.ts';
 export type { ApiError } from './api.ts';
+
+export { loginFormSchema } from './auth.ts';
+export type { LoginFormValues } from './auth.ts';

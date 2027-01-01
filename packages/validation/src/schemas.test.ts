@@ -8,6 +8,7 @@ import { test } from 'node:test';
 
 import {
   apiErrorSchema,
+  loginFormSchema,
   machineSchema,
   orderSchema,
   paginatedListSchema,
@@ -149,4 +150,28 @@ test('orderSchema: startedAt опционален и требует ISO 8601', (
     true,
   );
   assert.equal(orderSchema.safeParse({ ...validOrder, startedAt: 'вчера' }).success, false);
+});
+
+test('loginFormSchema принимает непустые логин и пароль', () => {
+  const values = { username: 'master', password: 'master123' };
+  assert.deepEqual(loginFormSchema.parse(values), values);
+});
+
+test('loginFormSchema отклоняет пустые поля с русскими сообщениями', () => {
+  const result = loginFormSchema.safeParse({ username: '', password: '' });
+  assert.equal(result.success, false);
+  if (!result.success) {
+    const messages = result.error.issues.map((issue) => issue.message);
+    assert.ok(messages.includes('Логин обязателен'));
+    assert.ok(messages.includes('Пароль обязателен'));
+  }
+});
+
+test('loginFormSchema отклоняет логин из одних пробелов', () => {
+  const result = loginFormSchema.safeParse({ username: '   ', password: 'x' });
+  assert.equal(result.success, false);
+  if (!result.success) {
+    const messages = result.error.issues.map((issue) => issue.message);
+    assert.ok(messages.includes('Логин обязателен'));
+  }
 });
