@@ -1,28 +1,19 @@
 import { Link } from 'react-router-dom';
 import { Button, Card, CardContent, CardHeader, CardTitle } from '../../shared/ui';
 import { useAuthStore } from '../../features/auth';
-import { ThemeToggle } from '../../features/theme';
 import { authApiService } from '../../shared/api/auth-api-service';
 
-/**
- * Заглушка дашборда (MM-307).
- * TODO(MM-309): ThemeToggle переедет в шапку виджета layout — здесь он временно.
- */
 export const DashboardPage = () => {
   const user = useAuthStore((state) => state.user);
 
+  const handleLogout = async () => {
+    await authApiService.logout();
+  };
+
   return (
-    <main style={{ display: 'grid', gap: 16, margin: 24 }}>
-      <header
-        style={{ alignItems: 'center', display: 'flex', justifyContent: 'space-between', gap: 8 }}
-      >
+    <main style={{ display: 'grid', gap: 16 }}>
+      <header>
         <h1 style={{ margin: 0 }}>Дашборд</h1>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <ThemeToggle />
-          <Button variant="secondary" onClick={() => void authApiService.logout()}>
-            Выйти
-          </Button>
-        </div>
       </header>
       <Card>
         <CardHeader>
@@ -36,6 +27,9 @@ export const DashboardPage = () => {
             <Link to="/shop/tasks/t-2">Цеховое задание t-2</Link>
             <Link to="/warehouse">Склад</Link>
           </nav>
+          <Button variant="secondary" onClick={() => void handleLogout()}>
+            Выйти (дублирует кнопку в шапке)
+          </Button>
         </CardContent>
       </Card>
     </main>

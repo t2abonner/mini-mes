@@ -54,3 +54,13 @@ body {
   line-height: 1.5;
   margin: 0;
 }
+
+a {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  color: var(--color-primary);
+}

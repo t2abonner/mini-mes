@@ -1,0 +1,43 @@
+.link {
+  align-items: center;
+  border-radius: 6px;
+  color: var(--color-text-secondary);
+  display: flex;
+  gap: 12px;
+  padding: 10px 12px;
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease-in-out,
+    color 0.15s ease-in-out;
+}
+
+.link:hover {
+  background-color: var(--color-hover);
+  color: var(--color-text);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.active {
+  background-color: var(--color-primary);
+  color: var(--color-text-on-primary);
+}
+
+.active:hover {
+  background-color: var(--color-primary-hover);
+  color: var(--color-text-on-primary);
+}
+
+.icon {
+  align-items: center;
+  display: flex;
+  flex-shrink: 0;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 500;
+}

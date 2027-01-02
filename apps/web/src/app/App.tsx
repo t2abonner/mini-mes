@@ -3,6 +3,7 @@ import { lazy, Suspense } from 'react';
 import { ProtectedRoute } from './router/protected-route';
 import { PublicRoute } from './router/public-route';
 import { Loader } from '../shared/ui';
+import { Layout } from '../widgets/layout';
 
 // Lazy loading страниц
 const LoginPage = lazy(() =>
@@ -26,7 +27,7 @@ export const App = () => {
     <BrowserRouter>
       <Suspense fallback={<Loader label="Загрузка страницы..." />}>
         <Routes>
-          {/* Публичный маршрут */}
+          {/* Публичный маршрут — без лэйаута */}
           <Route
             path="/login"
             element={
@@ -35,13 +36,14 @@ export const App = () => {
               </PublicRoute>
             }
           />
-
-          {/* Защищенные маршруты */}
+          {/* Защищенные маршруты — с лэйаутом */}
           <Route
             path="/dashboard"
             element={
               <ProtectedRoute requiredPermission="dashboard.read">
-                <DashboardPage />
+                <Layout>
+                  <DashboardPage />
+                </Layout>
               </ProtectedRoute>
             }
           />
@@ -49,7 +51,9 @@ export const App = () => {
             path="/shop/tasks/:id"
             element={
               <ProtectedRoute requiredPermission="shop.operate">
-                <ShopTaskPage />
+                <Layout>
+                  <ShopTaskPage />
+                </Layout>
               </ProtectedRoute>
             }
           />
@@ -57,7 +61,9 @@ export const App = () => {
             path="/warehouse"
             element={
               <ProtectedRoute requiredPermission="warehouse.execute">
-                <WarehousePage />
+                <Layout>
+                  <WarehousePage />
+                </Layout>
               </ProtectedRoute>
             }
           />
@@ -65,14 +71,14 @@ export const App = () => {
             path="/forbidden"
             element={
               <ProtectedRoute>
-                <ForbiddenPage />
+                <Layout>
+                  <ForbiddenPage />
+                </Layout>
               </ProtectedRoute>
             }
           />
-
           {/* Редирект с корня на dashboard */}
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
-
           {/* 404 - редирект на dashboard */}
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
